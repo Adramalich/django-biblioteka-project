@@ -1,0 +1,50 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Каталог книг{% endif %}{% endblock title %}
+
+{% block content %}
+
+<div class="listbook">
+    <div class="sidebar">
+        <h3>Категории</h3>
+        <ul>
+            <li {% if not category %}class="selected"{% endif %}>
+                <a href="{% url 'main:catalog_list' %}">Все категории</a>
+            </li>
+            {% for c in categories %}
+                <li {% if category.slug == c.slug %}class="selected"{% endif %}>
+                    <a href="{{ c.get_absolute_url }}">{{ c.name }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <section class="home">
+        <div class="home-title">
+            <h1>{% if category %}{{ category.name }}{% else %}Все книги{% endif %}</h1>
+            <p class="book-count">Всего {{ books|length }}</p>
+        </div>
+
+
+
+        {% if books %}
+        <div class="home-cards">
+            {% for book in books %}
+                <a href="{{ book.get_absolute_url }}" class="home-card">
+                    <img src="{% if book.image %}{{ book.image.url }}{% else %}{% static 'images/no-cover.jpg' %}{% endif %}"
+                         class="card-img"
+                         alt="Обложка книги: {{ book.name }}">
+                    <h5 class="title-card">{{ book.name }}</h5>
+                    <p class="book-author-cat">{{ book.author }}</p>
+                </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-books">
+            <p>В этой категории пока нет книг.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock content %}

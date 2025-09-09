@@ -1,0 +1,99 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ book.name }}
+{% endblock title %}
+
+{% block content %}
+    <section class="book-detail-section">
+        <div class="book-detail-container">
+            <div class="book-detail-content">
+                <div class="book-image-section">
+                    <img src="{% if book.image %}{{ book.image.url }}{% else %}{% static 'img/noimage.jpg' %}{% endif %}"
+                         alt="{{ book.name }}"
+                         class="book-detail-image">
+                </div>
+
+                <div class="book-info-section">
+                    <div class="book-header">
+                        <h1 class="book-title">{{ book.name }}</h1>
+                        <h2 class="book-author">{{ book.author }}</h2>
+                    </div>
+
+                    <div class="book-meta">
+                        <div class="book-category">
+                            <span class="meta-label">Категория:</span>
+                            <span class="meta-value">{{ book.category }}</span>
+                        </div>
+                    </div>
+
+                    <div class="book-description">
+                        <h3 class="description-title">Описание</h3>
+                        <div class="description-content">
+                            {{ book.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    <div class="book-actions">
+                        {% if user.is_authenticated %}
+                            {% if in_library %}
+                                <span class="book-action-btn in-library-btn" style="background: #27ae60; cursor: not-allowed;">
+                                    ✅ Уже в библиотеке
+                                </span>
+                                <a href="{% url 'main:library_list' %}" class="book-action-btn secondary-btn">
+                                    📚 Перейти в библиотеку
+                                </a>
+                            {% else %}
+                                <form method="post" action="{% url 'main:add_to_library' book.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="book-action-btn primary-btn">
+                                        📖 Добавить в библиотеку
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="book-action-btn primary-btn">
+                                🔒 Войдите, чтобы добавить в библиотеку
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'main:catalog_list' %}" class="book-action-btn secondary-btn">
+                            ⬅️ Назад к каталогу
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .in-library-btn {
+            background: #27ae59 !important;
+            cursor: not-allowed;
+            opacity: 0.9;
+            border: none;
+        }
+
+        .in-library-btn:hover {
+            transform: none !important;
+        }
+
+        form {
+            display: inline;
+        }
+
+        button[type="submit"] {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .book-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+    </style>
+{% endblock content %}

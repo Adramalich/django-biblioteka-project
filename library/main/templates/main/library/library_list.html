@@ -1,0 +1,496 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+
+{% block title %}Моя библиотека - Библиотека{% endblock %}
+
+{% block content %}
+<section class="library-section">
+    <div class="container">
+        <!-- Заголовок и статистика -->
+        <div class="library-header">
+            <h1>Моя библиотека</h1>
+            <div class="library-filters">
+                <a href="?status=all" class="filter-btn {% if current_filter == 'all' %}active{% endif %}">
+                    Все книги
+                </a>
+                <a href="?status=reading" class="filter-btn {% if current_filter == 'reading' %}active{% endif %}">
+                    Читаю
+                </a>
+                <a href="?status=planned" class="filter-btn {% if current_filter == 'planned' %}active{% endif %}">
+                    В планах
+                </a>
+                <a href="?status=read" class="filter-btn {% if current_filter == 'read' %}active{% endif %}">
+                    Прочитано
+                </a>
+            </div>
+        </div>
+
+        <!-- Секция книг -->
+        <div class="library-content">
+            <h2>Всего книг: {{ stats|length }}</h2>
+            {% if current_filter == 'all' or current_filter == 'reading' %}
+            {% if reading_books %}
+            <div class="library-section-group">
+                <h2 class="section-title reading-title">
+                    <i class="fas fa-book-open"></i> Читаю сейчас ({{ reading_books.count }})
+                </h2>
+                <div class="books-grid">
+                    {% for status in reading_books %}
+                    {% with book=status.book %}
+                    <div class="library-book-card">
+                        <a href="{{ book.get_absolute_url }}">
+                            <img src="{{ book.image.url|default:'/static/images/noimage.jpg' }}"
+                                 alt="{{ book.name }}" class="book-card-image">
+                        </a>
+                        <div class="book-card-info">
+                            <h3 class="book-card-title">
+                                <a href="{{ book.get_absolute_url }}">{{ book.name }}</a>
+                            </h3>
+                            <p class="book-card-author">{{ book.author }}</p>
+                            <p class="book-card-category">{{ book.category.name }}</p>
+                            <div class="book-card-status reading-status">
+                                <i class="fas fa-book-open"></i> Читаю
+                            </div>
+                            <div class="book-card-actions">
+                                <form method="post" action="{% url 'main:update_reading_status' book.id %}" class="status-form">
+                                    {% csrf_token %}
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        <option value="planned" {% if status.status == 'planned' %}selected{% endif %}>В планах</option>
+                                        <option value="reading" {% if status.status == 'reading' %}selected{% endif %}>Читаю</option>
+                                        <option value="read" {% if status.status == 'read' %}selected{% endif %}>Прочитано</option>
+                                    </select>
+                                </form>
+                                <form method="post" action="{% url 'main:remove_from_library' book.id %}" class="remove-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn" title="Удалить из библиотеки">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if current_filter == 'all' or current_filter == 'planned' %}
+            {% if planned_books %}
+            <div class="library-section-group">
+                <h2 class="section-title planned-title">
+                    <i class="fas fa-clock"></i> В планах ({{ planned_books.count }})
+                </h2>
+                <div class="books-grid">
+                    {% for status in planned_books %}
+                    {% with book=status.book %}
+                    <div class="library-book-card">
+                        <a href="{{ book.get_absolute_url }}">
+                            <img src="{{ book.image.url|default:'/static/images/noimage.jpg' }}"
+                                 alt="{{ book.name }}" class="book-card-image">
+                        </a>
+                        <div class="book-card-info">
+                            <h3 class="book-card-title">
+                                <a href="{{ book.get_absolute_url }}">{{ book.name }}</a>
+                            </h3>
+                            <p class="book-card-author">{{ book.author }}</p>
+                            <p class="book-card-category">{{ book.category.name }}</p>
+                            <div class="book-card-status planned-status">
+                                <i class="fas fa-clock"></i> В планах
+                            </div>
+                            <div class="book-card-actions">
+                                <form method="post" action="{% url 'main:update_reading_status' book.id %}" class="status-form">
+                                    {% csrf_token %}
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        <option value="planned" {% if status.status == 'planned' %}selected{% endif %}>В планах</option>
+                                        <option value="reading" {% if status.status == 'reading' %}selected{% endif %}>Читаю</option>
+                                        <option value="read" {% if status.status == 'read' %}selected{% endif %}>Прочитано</option>
+                                    </select>
+                                </form>
+                                <form method="post" action="{% url 'main:remove_from_library' book.id %}" class="remove-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn" title="Удалить из библиотеки">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if current_filter == 'all' or current_filter == 'read' %}
+            {% if read_books %}
+            <div class="library-section-group">
+                <h2 class="section-title read-title">
+                    <i class="fas fa-check-circle"></i> Прочитано ({{ read_books.count }})
+                </h2>
+                <div class="books-grid">
+                    {% for status in read_books %}
+                    {% with book=status.book %}
+                    <div class="library-book-card">
+                        <a href="{{ book.get_absolute_url }}">
+                            <img src="{{ book.image.url|default:'/static/images/noimage.jpg' }}"
+                                 alt="{{ book.name }}" class="book-card-image">
+                        </a>
+                        <div class="book-card-info">
+                            <h3 class="book-card-title">
+                                <a href="{{ book.get_absolute_url }}">{{ book.name }}</a>
+                            </h3>
+                            <p class="book-card-author">{{ book.author }}</p>
+                            <p class="book-card-category">{{ book.category.name }}</p>
+                            <div class="book-card-status read-status">
+                                <i class="fas fa-check-circle"></i> Прочитано
+                            </div>
+                            <div class="book-card-actions">
+                                <form method="post" action="{% url 'main:update_reading_status' book.id %}" class="status-form">
+                                    {% csrf_token %}
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        <option value="planned" {% if status.status == 'planned' %}selected{% endif %}>В планах</option>
+                                        <option value="reading" {% if status.status == 'reading' %}selected{% endif %}>Читаю</option>
+                                        <option value="read" {% if status.status == 'read' %}selected{% endif %}>Прочитано</option>
+                                    </select>
+                                </form>
+                                <form method="post" action="{% url 'main:remove_from_library' book.id %}" class="remove-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn" title="Удалить из библиотеки">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if not reading_books and not planned_books and not read_books %}
+            <div class="empty-library">
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h2>Ваша библиотека пуста</h2>
+                <p>Добавьте книги из каталога, чтобы начать читать</p>
+                <a href="{% url 'main:catalog_list' %}" class="book-action-btn primary-btn">
+                    Перейти в каталог
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Стили для библиотеки */
+    .library-section {
+        padding: 2rem 0;
+        min-height: 80vh;
+    }
+
+    .library-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .library-header h1 {
+        color: var(--primary-color);
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .library-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .stat-card {
+        background: var(--white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .stat-card.reading { border-top: 4px solid #3498db; }
+    .stat-card.planned { border-top: 4px solid #f39c12; }
+    .stat-card.read { border-top: 4px solid #27ae60; }
+
+    .stat-number {
+        display: block;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-color);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .library-filters {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+        padding: 0.8rem 1.5rem;
+        border-radius: 25px;
+        text-decoration: none;
+        color: var(--text-color);
+        background: var(--white);
+        border: 2px solid var(--light-bg);
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--gradient-primary);
+        color: var(--white);
+        border-color: var(--secondary-color);
+        transform: translateY(-2px);
+    }
+
+    .library-section-group {
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--light-bg);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .reading-title { border-bottom-color: #3498db; }
+    .planned-title { border-bottom-color: #f39c12; }
+    .read-title { border-bottom-color: #27ae60; }
+
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .library-book-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .library-book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .book-card-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .book-card-info {
+        padding: 1rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .book-card-title {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+    }
+
+    .book-card-title a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .book-card-title a:hover {
+        color: var(--secondary-color);
+    }
+
+    .book-card-author,
+    .book-card-category {
+        margin: 0 0 0.3rem 0;
+        font-size: 0.9rem;
+        color: var(--text-color);
+    }
+
+    .book-card-author {
+        font-weight: 500;
+        color: var(--secondary-color);
+    }
+
+    .book-card-status {
+        margin: 0.5rem 0;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-block;
+        align-self: flex-start;
+    }
+
+    .reading-status {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+
+    .planned-status {
+        background: rgba(243, 156, 18, 0.1);
+        color: #f39c12;
+    }
+
+    .read-status {
+        background: rgba(39, 174, 96, 0.1);
+        color: #27ae60;
+    }
+
+    .book-card-actions {
+        margin-top: auto;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .status-form {
+        flex-grow: 1;
+    }
+
+    .status-select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid var(--light-bg);
+        border-radius: var(--border-radius);
+        font-size: 0.9rem;
+        background: var(--white);
+    }
+
+    .remove-form {
+        flex-shrink: 0;
+    }
+
+    .remove-btn {
+        background: none;
+        border: none;
+        color: var(--accent-color);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 4px;
+        transition: var(--transition);
+    }
+
+    .remove-btn:hover {
+        background: rgba(231, 76, 60, 0.1);
+    }
+
+    .empty-library {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        color: var(--light-bg);
+        margin-bottom: 1rem;
+    }
+
+    .empty-library h2 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .empty-library p {
+        color: var(--text-color);
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .library-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .books-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+
+        .library-filters {
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .library-header h1 {
+            font-size: 2rem;
+        }
+
+        .books-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .book-card-actions {
+            flex-direction: column;
+        }
+
+        .status-form,
+        .remove-form {
+            width: 100%;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelects = document.querySelectorAll('.status-select');
+        statusSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                this.form.submit();
+            });
+        });
+    });
+</script>
+{% endblock %}

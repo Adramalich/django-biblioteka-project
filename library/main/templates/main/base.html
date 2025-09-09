@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock title %}</title>
+
+    {% comment %} bootstrap {% endcomment %}
+    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+    {% comment %} css {% endcomment %}
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+</head>
+<body>
+    <header class="header sticky-top">
+        <div class="header-container d-flex">
+            <navbar class="header-nav pt-4">
+                <ul class="header-list d-flex">
+                    <li>
+                        <a href="/" class="nav-a m-3">Главная</a>
+                    </li>
+                    <li>
+                        <a href="/library/" class="nav-a m-3">Библиотека</a>
+                    </li>
+                </ul>
+            </navbar>
+            <div class="header-logo">
+                <a href="/"><img src="{% static 'img/auspex.png' %}" alt="" class="heavy-logo" width="75" height="60"></a>
+            </div>
+            <div class="header-profile">
+                <a href="#" class="m-3">Зарегистрироваться</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% block content %}
+
+            {% endblock content %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="{% static 'img/auspex.png' %}" alt="Auspex Logo" width="60" height="48">
+                        <span class="footer-brand">Auspex</span>
+                    </div>
+                    <p class="footer-description">
+                        Ауспекс настроен! Приятного ознакомления!
+                    </p>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                <p>&copy; 2025 Auspex Library. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% comment %} js for bootstrap {% endcomment %}
+    <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
