@@ -21,21 +21,35 @@
                         <a href="/" class="nav-a m-3">Главная</a>
                     </li>
                     <li>
-                        <a href="/library/" class="nav-a m-3">Библиотека</a>
+                            <a href="/library_guest/" class="nav-a m-3">Библиотека</a>
                     </li>
                 </ul>
             </navbar>
             <div class="header-logo">
-                <a href="/"><img src="{% static 'img/auspex.png' %}" alt="" class="heavy-logo" width="75" height="60"></a>
+                <a href="/"><img src="{% static 'img/auspexxx.png' %}" alt="" class="heavy-logo" width="48" height="72"></a>
+                <span class="footer-brand-black">AuspexLib</span>
             </div>
             <div class="header-profile">
-                <a href="#" class="m-3">Зарегистрироваться</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'main:logout' %}">Выйти из аккаунта</a>
+                {% else %}
+                    <a href="{% url 'main:login' %}">Войти в аккаунт</a>
+                {% endif %}
             </div>
         </div>
     </header>
 
     <main class="main-content">
         <div class="container">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             {% block content %}
 
             {% endblock content %}
@@ -47,8 +61,8 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <div class="footer-logo">
-                        <img src="{% static 'img/auspex.png' %}" alt="Auspex Logo" width="60" height="48">
-                        <span class="footer-brand">Auspex</span>
+                        <img src="{% static 'img/auspexxx.png' %}" alt="Auspex Logo" width="60" height="90">
+                        <span class="footer-brand">AuspexLib</span>
                     </div>
                     <p class="footer-description">
                         Ауспекс настроен! Приятного ознакомления!

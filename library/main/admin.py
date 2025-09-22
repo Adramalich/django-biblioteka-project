@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Category, Book, ReadingStatus
+from .models import Category, Book, ReadingStatus, CustomUser, CustomUserManager
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -16,3 +17,10 @@ class BookAdmin(admin.ModelAdmin):
 class ReadingStatusAdmin(admin.ModelAdmin):
     list_display = ('user', 'book', 'created_at', 'updated_at')
     list_filter = ('status', 'created_at', 'updated_at')
+
+@admin.register(CustomUser)
+class CustomUserAdmin(admin.ModelAdmin):
+    list_display = ['username', 'email', 'is_staff', 'is_active']
+    list_filter = ['is_staff', 'is_active']
+    ordering = ('username',)
+    search_fields = ['username', 'email']

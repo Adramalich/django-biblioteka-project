@@ -1,0 +1,59 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+
+{% block title %}Моя библиотека - Библиотека{% endblock %}
+
+{% block content %}
+<section class="library-section">
+    <div class="container">
+        <!-- Заголовок и статистика -->
+        <div class="library-header">
+            <h1>Моя библиотека</h1>
+            <div class="library-filters">
+                <a href="?status=all" class="filter-btn {% if current_filter == 'all' %}active{% endif %}">
+                    Все книги
+                </a>
+                <a href="?status=reading" class="filter-btn {% if current_filter == 'reading' %}active{% endif %}">
+                    Читаю
+                </a>
+                <a href="?status=planned" class="filter-btn {% if current_filter == 'planned' %}active{% endif %}">
+                    В планах
+                </a>
+                <a href="?status=read" class="filter-btn {% if current_filter == 'read' %}active{% endif %}">
+                    Прочитано
+                </a>
+            </div>
+        </div>
+
+        <!-- Секция книг -->
+        <div class="library-content">
+            <div class="empty-library">
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h2>Ваша библиотека пуста</h2>
+                <p>Войдите, чтобы добавить книги из каталога</p>
+                <a href="{% url 'main:login' %}?next={% url 'main:library_list' %}" class="book-action-btn primary-btn">
+                    Войти
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelects = document.querySelectorAll('.status-select');
+        statusSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                this.form.submit();
+            });
+        });
+    });
+</script>
+{% endblock %}

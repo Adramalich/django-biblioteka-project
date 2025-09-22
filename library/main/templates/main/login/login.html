@@ -1,0 +1,114 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <title>Вход</title>
+  </head>
+
+  <body>
+    <div class="container" id="container">
+      <!-- Форма регистрации -->
+      <div class="form-container sign-up">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="register" value="true">
+          <h1>Создать аккаунт</h1>
+          <div class="social-icons"></div>
+
+          {% for field in register_form %}
+            <div class="form-field">
+              {{ field }}
+              {% if field.errors %}
+                <div class="error-message">
+                  {% for error in field.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit">Зарегистрироваться</button>
+        </form>
+      </div>
+
+      <!-- Форма входа -->
+      <div class="form-container sign-in">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="login" value="true">
+          <h1>Войти</h1>
+          <div class="social-icons"></div>
+
+          {% for field in login_form %}
+            <div class="form-field">
+              {{ field }}
+              {% if field.errors %}
+                <div class="error-message">
+                  {% for error in field.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit">Войти</button>
+        </form>
+      </div>
+
+      <div class="toggle-container">
+        <div class="toggle">
+          <div class="toggle-panel toggle-left">
+            <h1>С возвращением!</h1>
+            <p>Введите свои данные, чтобы использовать все функции сайта</p>
+            <button class="hidden" id="login">Войти</button>
+          </div>
+          <div class="toggle-panel toggle-right">
+            <h1>Приветствую!</h1>
+            <p>Зарегистрируйтесь, чтобы использовать все функции сайта</p>
+            <button class="hidden" id="register">Зарегистрироваться</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Сообщения об ошибках/успехе -->
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <script>
+        const container = document.getElementById("container");
+        const registerBtn = document.getElementById("register");
+        const loginBtn = document.getElementById("login");
+
+        registerBtn.addEventListener("click", () => {
+          container.classList.add("active");
+        });
+
+        loginBtn.addEventListener("click", () => {
+          container.classList.remove("active");
+        });
+
+        // Автоматическое переключение на нужную форму при ошибках
+        {% if register_form.errors %}
+          container.classList.add("active");
+        {% endif %}
+    </script>
+  </body>
+</html>

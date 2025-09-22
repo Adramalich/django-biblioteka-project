@@ -3,6 +3,8 @@ from .models import Category, Book, ReadingStatus
 from django.contrib import messages
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login, authenticate, logout
+from .forms import CustomUserCreationForm, CustomUserLoginForm
 
 
 
@@ -126,3 +128,48 @@ def remove_from_library(request, book_id):
         return redirect('main:library_list')
 
     return redirect('main:library_list')
+
+
+def login_view(request):
+    register_form = CustomUserCreationForm()
+    login_form = CustomUserLoginForm()
+
+    if request.method == 'POST' and 'register' in request.POST:
+        register_form = CustomUserCreationForm(request.POST)
+        if register_form.is_valid():
+            user = register_form.save()
+            login(request, user)
+            messages.success(request, 'Регистрация прошла успешно!')
+            return redirect('main:catalog_list')
+        else:
+            messages.error(request, 'Пожалуйста, исправьте ошибки в форме.')
+
+    elif request.method == 'POST' and 'login' in request.POST:
+        login_form = CustomUserLoginForm(request, data=request.POST)
+        if login_form.is_valid():
+            email = login_form.cleaned_data.get('username')
+            password = login_form.cleaned_data.get('password')
+            user = authenticate(request, username=email, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, 'Вход выполнен успешно!')
+                return redirect('main:catalog_list')
+        else:
+            messages.error(request, 'Неверный email или пароль.')
+
+    context = {
+        'register_form': register_form,
+        'login_form': login_form,
+    }
+    return render(request, 'main/login/login.html', context)
+
+@login_required
+def logout_view(request):
+    logout(request)
+    messages.success(request, 'Вы успешно вышли из аккаунта!')
+    return redirect('main:catalog_list')
+
+def library_list_guest(request):
+    if request.user.is_authenticated:
+        return redirect('main:library_list')
+    return render(request, 'main/library/library_list_guest.html')
