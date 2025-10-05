@@ -31,13 +31,15 @@
         {% if books %}
         <div class="home-cards">
             {% for book in books %}
-                <a href="{{ book.get_absolute_url }}" class="home-card">
-                    <img src="{% if book.image %}{{ book.image.url }}{% else %}{% static 'images/no-cover.jpg' %}{% endif %}"
-                         class="card-img"
-                         alt="Обложка книги: {{ book.name }}">
-                    <h5 class="title-card">{{ book.name }}</h5>
-                    <p class="book-author-cat">{{ book.author }}</p>
-                </a>
+                {% if book.available %}
+                    <a href="{{ book.get_absolute_url }}" class="home-card">
+                        <img src="{% if book.image %}{{ book.image.url }}{% else %}{% static 'images/no-cover.jpg' %}{% endif %}"
+                             class="card-img"
+                             alt="Обложка книги: {{ book.name }}">
+                        <h5 class="title-card">{{ book.name }}</h5>
+                        <p class="book-author-cat">{{ book.author }}</p>
+                    </a>
+                {% endif %}
             {% endfor %}
         </div>
         {% else %}
